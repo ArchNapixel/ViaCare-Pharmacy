@@ -7,12 +7,10 @@ import { SectionCard } from "@/components/ui/SectionCard";
 
 export default function SettingsPage() {
   const [saved, setSaved] = useState(false);
-  const [storeName, setStoreName] = useState("ViaCare Pharmacy — Main Branch");
-  const [tin, setTin] = useState("009-482-110-000");
-  const [address, setAddress] = useState(
-    "Unit 104, ViaCare Medical Plaza, Quezon City, Metro Manila"
-  );
-  const [phone, setPhone] = useState("(02) 8555-0194");
+  const [storeName, setStoreName] = useState("");
+  const [tin, setTin] = useState("");
+  const [address, setAddress] = useState("");
+  const [phone, setPhone] = useState("");
   const [vatRate, setVatRate] = useState("12");
   const [scPwdDiscount, setScPwdDiscount] = useState("20");
   const [criticalDays, setCriticalDays] = useState("30");
@@ -67,7 +65,8 @@ export default function SettingsPage() {
                 type="text"
                 value={storeName}
                 onChange={(e) => setStoreName(e.target.value)}
-                className="w-full rounded-lg border border-[#dce7f3] px-3 py-2 text-sm focus:border-[#1d6fe2] focus:outline-none"
+                placeholder="e.g., ViaCare Pharmacy — Main Branch"
+                className="w-full rounded-lg border border-[#dce7f3] px-3 py-2 text-sm placeholder:text-slate-400 focus:border-[#1d6fe2] focus:outline-none"
               />
             </div>
 
@@ -80,7 +79,8 @@ export default function SettingsPage() {
                   type="text"
                   value={tin}
                   onChange={(e) => setTin(e.target.value)}
-                  className="w-full rounded-lg border border-[#dce7f3] px-3 py-2 font-mono text-sm focus:border-[#1d6fe2] focus:outline-none"
+                  placeholder="000-000-000-000"
+                  className="w-full rounded-lg border border-[#dce7f3] px-3 py-2 font-mono text-sm placeholder:text-slate-400 focus:border-[#1d6fe2] focus:outline-none"
                 />
               </div>
               <div className="space-y-1.5">
@@ -91,7 +91,8 @@ export default function SettingsPage() {
                   type="text"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full rounded-lg border border-[#dce7f3] px-3 py-2 text-sm focus:border-[#1d6fe2] focus:outline-none"
+                  placeholder="(02) 0000-0000"
+                  className="w-full rounded-lg border border-[#dce7f3] px-3 py-2 text-sm placeholder:text-slate-400 focus:border-[#1d6fe2] focus:outline-none"
                 />
               </div>
             </div>
@@ -104,7 +105,8 @@ export default function SettingsPage() {
                 rows={2}
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                className="w-full rounded-lg border border-[#dce7f3] px-3 py-2 text-sm focus:border-[#1d6fe2] focus:outline-none"
+                placeholder="Street, Barangay, City"
+                className="w-full rounded-lg border border-[#dce7f3] px-3 py-2 text-sm placeholder:text-slate-400 focus:border-[#1d6fe2] focus:outline-none"
               />
             </div>
           </div>

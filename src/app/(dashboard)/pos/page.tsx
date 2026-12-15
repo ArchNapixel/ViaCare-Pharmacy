@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   Search,
   ShoppingCart,
@@ -14,14 +15,15 @@ import {
   CreditCard,
   Banknote,
   Smartphone,
+  Package,
 } from "lucide-react";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { formatPHP } from "@/lib/format";
-import { PREVIEW_PRODUCTS } from "@/lib/preview-data";
-import type { ProductPreview, UnitTier } from "@/types/pharmacy";
+import type { Product, UnitTier } from "@/types/pharmacy";
 
 interface CartLine {
-  product: ProductPreview;
+  product: Product;
   unitTier: UnitTier;
   qty: number;
 }
@@ -39,30 +41,19 @@ type DiscountCustomerType = "Regular" | "Senior Citizen" | "PWD";
 type PaymentMethod = "Cash" | "GCash" | "Maya" | "Card";
 
 export default function PosTerminalPage() {
+  const products: Product[] = [];
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
   const [customerType, setCustomerType] =
     useState<DiscountCustomerType>("Regular");
   const [discountIdNo, setDiscountIdNo] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("Cash");
-  const [cashTendered, setCashTendered] = useState("500");
+  const [cashTendered, setCashTendered] = useState("");
   const [showCheckoutModal, setShowCheckoutModal] = useState(false);
-  const [heldCartsCount, setHeldCartsCount] = useState(1);
+  const [heldCartsCount, setHeldCartsCount] = useState(0);
+  const [cart, setCart] = useState<CartLine[]>([]);
 
-  const [cart, setCart] = useState<CartLine[]>([
-    {
-      product: PREVIEW_PRODUCTS[0],
-      unitTier: "blister",
-      qty: 1,
-    },
-    {
-      product: PREVIEW_PRODUCTS[2],
-      unitTier: "blister",
-      qty: 1,
-    },
-  ]);
-
-  const filteredProducts = PREVIEW_PRODUCTS.filter((p) => {
+  const filteredProducts = products.filter((p) => {
     const matchesCategory = category === "All" || p.category === category;
     const q = query.trim().toLowerCase();
     const matchesQuery =
@@ -74,11 +65,10 @@ export default function PosTerminalPage() {
     return matchesCategory && matchesQuery;
   });
 
-  function addToCart(product: ProductPreview, unitTier: UnitTier) {
+  function addToCart(product: Product, unitTier: UnitTier) {
     setCart((prev) => {
       const existing = prev.find(
-        (line) =>
-          line.product.id === product.id && line.unitTier === unitTier
+        (line) => line.product.id === product.id && line.unitTier === unitTier
       );
       if (existing) {
         return prev.map((line) =>
@@ -126,7 +116,6 @@ export default function PosTerminalPage() {
     );
   }
 
-  // Compute PH VAT & Senior/PWD breakdown
   const isScOrPwd = customerType !== "Regular";
   let grossTotal = 0;
   let vatableSales = 0;
@@ -142,7 +131,6 @@ export default function PosTerminalPage() {
     grossTotal += lineGross;
 
     if (isScOrPwd) {
-      // Remove 12% VAT on VATable items before applying 20% SC/PWD discount
       const vatFreeBase = line.product.isVatable ? lineGross / 1.12 : lineGross;
       vatExemptSales += vatFreeBase;
       discountAmount += vatFreeBase * 0.2;
@@ -163,7 +151,7 @@ export default function PosTerminalPage() {
     <div className="grid gap-5 lg:grid-cols-12">
       {/* Left Column: Product Finder */}
       <div className="space-y-4 lg:col-span-7 xl:col-span-8">
-        <div className="rounded-xl border border-[#dce7f3] bg-white p-4 shadow-xs space-y-3">
+        <div className="space-y-3 rounded-xl border border-[#dce7f3] bg-white p-4 shadow-xs">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -200,79 +188,99 @@ export default function PosTerminalPage() {
           </div>
         </div>
 
-        {/* Product Grid */}
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {filteredProducts.map((product) => (
-            <div
-              key={product.id}
-              className="flex flex-col justify-between rounded-xl border border-[#dce7f3] bg-white p-4 shadow-xs transition-colors hover:border-[#9ec3f6]"
-            >
-              <div className="space-y-2">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className="text-sm font-semibold text-slate-900">
-                      {product.brandName}{" "}
-                      <span className="font-normal text-slate-500">
-                        {product.strength}
-                      </span>
-                    </h3>
-                    <p className="line-clamp-1 text-xs text-slate-500">
-                      {product.genericName} • {product.form}
-                    </p>
+        {/* Product Grid or Empty State */}
+        {filteredProducts.length === 0 ? (
+          <div className="rounded-xl border border-[#dce7f3] bg-white shadow-xs">
+            <EmptyState
+              icon={<Package className="h-5 w-5" />}
+              title="No products available"
+              description="Add products and receive inventory batches in the catalog to start selling at the POS counter."
+              action={
+                <Link
+                  href="/inventory"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#1d6fe2] px-4 py-2 text-xs font-semibold text-white hover:bg-[#155bc0]"
+                >
+                  Go to Product Catalog
+                </Link>
+              }
+            />
+          </div>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {filteredProducts.map((product) => (
+              <div
+                key={product.id}
+                className="flex flex-col justify-between rounded-xl border border-[#dce7f3] bg-white p-4 shadow-xs transition-colors hover:border-[#9ec3f6]"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-semibold text-slate-900">
+                        {product.brandName}{" "}
+                        <span className="font-normal text-slate-500">
+                          {product.strength}
+                        </span>
+                      </h3>
+                      <p className="line-clamp-1 text-xs text-slate-500">
+                        {product.genericName} • {product.form}
+                      </p>
+                    </div>
+                    <StatusBadge
+                      variant={product.isRx ? "rx" : "otc"}
+                      label={product.isRx ? "Rx" : "OTC"}
+                    />
                   </div>
-                  <StatusBadge
-                    variant={product.isRx ? "rx" : "otc"}
-                    label={product.isRx ? "Rx" : "OTC"}
-                  />
-                </div>
 
-                <div className="flex items-center justify-between rounded-lg bg-[#f8fbff] px-2.5 py-1.5 text-[11px] border border-[#eaf1f8]">
-                  <span className="text-slate-600">
-                    FEFO:{" "}
-                    <span className="font-mono font-semibold text-slate-800">
-                      {product.nearestFefoLot}
-                    </span>
-                  </span>
-                  <span
-                    className={`font-medium ${
-                      product.nearestBucket === "critical"
-                        ? "text-rose-700"
-                        : product.nearestBucket === "warning"
-                        ? "text-amber-700"
-                        : "text-emerald-700"
-                    }`}
-                  >
-                    Exp {product.nearestExpiryDate}
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-3 space-y-2 border-t border-[#eaf1f8] pt-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-500">Sellable Stock</span>
-                  <span className="tabular-nums font-semibold text-slate-800">
-                    {product.sellableStock} pcs
-                  </span>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {product.units.map((u) => (
-                    <button
-                      key={u.tier}
-                      type="button"
-                      onClick={() => addToCart(product, u.tier)}
-                      className="flex-1 rounded-lg border border-[#cfe2fc] bg-[#ebf3fe] px-2 py-1.5 text-center text-xs font-semibold text-[#1d6fe2] transition-colors hover:bg-[#1d6fe2] hover:text-white"
-                    >
-                      <span className="block text-[10px] font-medium opacity-85">
-                        {u.label}
+                  <div className="flex items-center justify-between rounded-lg border border-[#eaf1f8] bg-[#f8fbff] px-2.5 py-1.5 text-[11px]">
+                    <span className="text-slate-600">
+                      FEFO:{" "}
+                      <span className="font-mono font-semibold text-slate-800">
+                        {product.nearestFefoLot}
                       </span>
-                      <span className="tabular-nums">{formatPHP(u.price)}</span>
-                    </button>
-                  ))}
+                    </span>
+                    <span
+                      className={`font-medium ${
+                        product.nearestBucket === "critical"
+                          ? "text-rose-700"
+                          : product.nearestBucket === "warning"
+                          ? "text-amber-700"
+                          : "text-emerald-700"
+                      }`}
+                    >
+                      Exp {product.nearestExpiryDate}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="mt-3 space-y-2 border-t border-[#eaf1f8] pt-3">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-slate-500">Sellable Stock</span>
+                    <span className="tabular-nums font-semibold text-slate-800">
+                      {product.sellableStock} pcs
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {product.units.map((u) => (
+                      <button
+                        key={u.tier}
+                        type="button"
+                        onClick={() => addToCart(product, u.tier)}
+                        className="flex-1 rounded-lg border border-[#cfe2fc] bg-[#ebf3fe] px-2 py-1.5 text-center text-xs font-semibold text-[#1d6fe2] transition-colors hover:bg-[#1d6fe2] hover:text-white"
+                      >
+                        <span className="block text-[10px] font-medium opacity-85">
+                          {u.label}
+                        </span>
+                        <span className="tabular-nums">
+                          {formatPHP(u.price)}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Right Column: Active Cart & Checkout */}
@@ -289,16 +297,18 @@ export default function PosTerminalPage() {
             <div className="flex items-center gap-2">
               <button
                 type="button"
+                disabled={cart.length === 0}
                 onClick={() => setHeldCartsCount((c) => c + 1)}
-                className="inline-flex items-center gap-1 rounded-md border border-[#dce7f3] bg-[#f8fbff] px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-[#ebf3fe] hover:text-[#1d6fe2]"
+                className="inline-flex items-center gap-1 rounded-md border border-[#dce7f3] bg-[#f8fbff] px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-[#ebf3fe] hover:text-[#1d6fe2] disabled:opacity-50"
               >
                 <PauseCircle className="h-3.5 w-3.5" />
                 Hold ({heldCartsCount})
               </button>
               <button
                 type="button"
+                disabled={cart.length === 0}
                 onClick={() => setCart([])}
-                className="text-xs font-medium text-rose-600 hover:underline"
+                className="text-xs font-medium text-rose-600 hover:underline disabled:opacity-50"
               >
                 Clear
               </button>
@@ -306,27 +316,27 @@ export default function PosTerminalPage() {
           </div>
 
           {/* Discount / Customer Type */}
-          <div className="border-b border-[#eaf1f8] bg-[#f8fbff] px-4 py-3 space-y-2">
+          <div className="space-y-2 border-b border-[#eaf1f8] bg-[#f8fbff] px-4 py-3">
             <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
               Customer &amp; Tax Classification
             </p>
             <div className="grid grid-cols-3 gap-1.5">
-              {(["Regular", "Senior Citizen", "PWD"] as DiscountCustomerType[]).map(
-                (type) => (
-                  <button
-                    key={type}
-                    type="button"
-                    onClick={() => setCustomerType(type)}
-                    className={`rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors ${
-                      customerType === type
-                        ? "bg-[#1d6fe2] text-white"
-                        : "border border-[#dce7f3] bg-white text-slate-600 hover:text-slate-900"
-                    }`}
-                  >
-                    {type === "Senior Citizen" ? "Senior (20%)" : type}
-                  </button>
-                )
-              )}
+              {(
+                ["Regular", "Senior Citizen", "PWD"] as DiscountCustomerType[]
+              ).map((type) => (
+                <button
+                  key={type}
+                  type="button"
+                  onClick={() => setCustomerType(type)}
+                  className={`rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors ${
+                    customerType === type
+                      ? "bg-[#1d6fe2] text-white"
+                      : "border border-[#dce7f3] bg-white text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  {type === "Senior Citizen" ? "Senior (20%)" : type}
+                </button>
+              ))}
             </div>
             {isScOrPwd ? (
               <input
@@ -343,7 +353,7 @@ export default function PosTerminalPage() {
           <div className="max-h-[340px] divide-y divide-[#eaf1f8] overflow-y-auto px-4">
             {cart.length === 0 ? (
               <div className="py-12 text-center text-sm text-slate-500">
-                Cart is empty. Click a medicine unit on the left to add items.
+                Cart is empty. Select a medicine unit to add items.
               </div>
             ) : (
               cart.map((line) => {
@@ -437,7 +447,7 @@ export default function PosTerminalPage() {
           </div>
 
           {/* Totals & Checkout Button */}
-          <div className="space-y-3 border-t border-[#dce7f3] bg-[#f8fbff] p-4 rounded-b-xl">
+          <div className="space-y-3 rounded-b-xl border-t border-[#dce7f3] bg-[#f8fbff] p-4">
             <div className="space-y-1.5 text-xs text-slate-600">
               <div className="flex justify-between">
                 <span>VATable Sales</span>
@@ -458,7 +468,7 @@ export default function PosTerminalPage() {
                 </span>
               </div>
               {isScOrPwd ? (
-                <div className="flex justify-between text-emerald-700 font-medium">
+                <div className="flex justify-between font-medium text-emerald-700">
                   <span>{customerType} Discount (20%)</span>
                   <span className="tabular-nums">
                     -{formatPHP(discountAmount)}
@@ -485,13 +495,13 @@ export default function PosTerminalPage() {
         </div>
       </div>
 
-      {/* Checkout & Printable Receipt Preview Modal */}
+      {/* Checkout & Printable Receipt Modal */}
       {showCheckoutModal ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
           <div className="w-full max-w-lg rounded-2xl border border-[#dce7f3] bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-[#eaf1f8] px-5 py-4">
               <h3 className="text-base font-semibold text-slate-900">
-                Checkout &amp; Receipt Preview
+                Checkout &amp; Receipt
               </h3>
               <button
                 type="button"
@@ -538,6 +548,7 @@ export default function PosTerminalPage() {
                       type="number"
                       value={cashTendered}
                       onChange={(e) => setCashTendered(e.target.value)}
+                      placeholder="0.00"
                       className="w-full rounded-lg border border-[#dce7f3] px-3 py-2 tabular-nums text-sm font-semibold focus:border-[#1d6fe2] focus:outline-none"
                     />
                   </div>
@@ -552,14 +563,12 @@ export default function PosTerminalPage() {
                 </div>
               ) : null}
 
-              {/* Thermal 80mm Receipt Preview */}
-              <div className="rounded-xl border border-dashed border-[#bfd6f2] bg-[#f8fbff] p-4 font-mono text-xs text-slate-700 space-y-2">
+              <div className="space-y-2 rounded-xl border border-dashed border-[#bfd6f2] bg-[#f8fbff] p-4 font-mono text-xs text-slate-700">
                 <div className="text-center">
                   <p className="font-bold text-slate-900">VIACARE PHARMACY</p>
-                  <p>Main Branch • TIN 009-482-110-000</p>
-                  <p>Official Receipt Preview (80mm Thermal)</p>
+                  <p>Official Receipt (80mm Thermal)</p>
                 </div>
-                <div className="border-t border-dashed border-slate-300 pt-2 space-y-1">
+                <div className="space-y-1 border-t border-dashed border-slate-300 pt-2">
                   {cart.map((line) => {
                     const unit =
                       line.product.units.find(
@@ -578,7 +587,7 @@ export default function PosTerminalPage() {
                     );
                   })}
                 </div>
-                <div className="border-t border-dashed border-slate-300 pt-2 flex justify-between font-bold text-slate-900">
+                <div className="flex justify-between border-t border-dashed border-slate-300 pt-2 font-bold text-slate-900">
                   <span>TOTAL ({paymentMethod})</span>
                   <span>{formatPHP(netPayable)}</span>
                 </div>

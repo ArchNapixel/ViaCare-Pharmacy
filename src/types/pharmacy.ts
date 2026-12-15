@@ -42,7 +42,7 @@ export interface ProductUnitOption {
   barcode: string;
 }
 
-export interface ProductBatchPreview {
+export interface ProductBatch {
   id: string;
   lotNumber: string;
   mfgDate: string;
@@ -54,7 +54,7 @@ export interface ProductBatchPreview {
   qtyRemaining: number;
 }
 
-export interface ProductPreview {
+export interface Product {
   id: string;
   sku: string;
   brandName: string;
@@ -70,10 +70,10 @@ export interface ProductPreview {
   nearestExpiryDate: string;
   nearestBucket: ExpiryBucket;
   units: ProductUnitOption[];
-  batches: ProductBatchPreview[];
+  batches: ProductBatch[];
 }
 
-export interface SaleLineItemPreview {
+export interface SaleLineItem {
   id: string;
   productId: string;
   brandName: string;
@@ -86,7 +86,7 @@ export interface SaleLineItemPreview {
   lineTotal: number;
 }
 
-export interface SalePreview {
+export interface Sale {
   id: string;
   receiptNo: string;
   timestamp: string;
@@ -100,7 +100,7 @@ export interface SalePreview {
   discountAmount: number;
   totalAmount: number;
   status: "paid" | "voided";
-  items: SaleLineItemPreview[];
+  items: SaleLineItem[];
 }
 
 export interface ShiftCashEvent {
@@ -112,7 +112,7 @@ export interface ShiftCashEvent {
   amount: number;
 }
 
-export interface StockAdjustmentPreview {
+export interface StockAdjustment {
   id: string;
   date: string;
   productName: string;
@@ -129,7 +129,7 @@ export interface StockAdjustmentPreview {
   notes: string;
 }
 
-export interface StaffMemberPreview {
+export interface StaffMember {
   id: string;
   name: string;
   email: string;
@@ -139,7 +139,7 @@ export interface StaffMemberPreview {
   status: "active" | "inactive";
 }
 
-export interface AuditLogPreview {
+export interface AuditLog {
   id: string;
   timestamp: string;
   actor: string;

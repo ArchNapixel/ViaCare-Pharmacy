@@ -1,10 +1,14 @@
-import { UserPlus, ShieldCheck, KeyRound } from "lucide-react";
+import { UserPlus, ShieldCheck, KeyRound, Users } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { PREVIEW_AUDIT_LOGS, PREVIEW_STAFF } from "@/lib/preview-data";
+import { EmptyState } from "@/components/ui/EmptyState";
+import type { AuditLog, StaffMember } from "@/types/pharmacy";
 
 export default function UsersAndAuditPage() {
+  const staffMembers: StaffMember[] = [];
+  const auditLogs: AuditLog[] = [];
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -66,59 +70,71 @@ export default function UsersAndAuditPage() {
         description="Active ViaCare Pharmacy accounts and counter PIN status."
         noPadding
       >
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-[#eaf1f8] bg-[#f8fbff] text-xs font-semibold text-slate-500 uppercase">
-              <tr>
-                <th className="px-5 py-3">Name</th>
-                <th className="px-5 py-3">Email</th>
-                <th className="px-5 py-3">Role</th>
-                <th className="px-5 py-3">Counter PIN</th>
-                <th className="px-5 py-3">Last Active</th>
-                <th className="px-5 py-3">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#eaf1f8]">
-              {PREVIEW_STAFF.map((member) => (
-                <tr key={member.id} className="hover:bg-[#f8fbff]">
-                  <td className="px-5 py-3.5 font-semibold text-slate-900">
-                    {member.name}
-                  </td>
-                  <td className="px-5 py-3.5 text-xs text-slate-600">
-                    {member.email}
-                  </td>
-                  <td className="px-5 py-3.5">
-                    <StatusBadge
-                      variant={
-                        member.role === "admin"
-                          ? "info"
-                          : member.role === "pharmacist"
-                          ? "rx"
-                          : "otc"
-                      }
-                      label={member.role.toUpperCase()}
-                    />
-                  </td>
-                  <td className="px-5 py-3.5 text-xs">
-                    <span className="inline-flex items-center gap-1 text-slate-700">
-                      <KeyRound className="h-3.5 w-3.5 text-[#1d6fe2]" />
-                      {member.pinEnabled ? "4-Digit PIN Set" : "Not Set"}
-                    </span>
-                  </td>
-                  <td className="px-5 py-3.5 text-xs text-slate-500">
-                    {member.lastActive}
-                  </td>
-                  <td className="px-5 py-3.5">
-                    <StatusBadge
-                      variant={member.status === "active" ? "safe" : "quarantined"}
-                      label={member.status === "active" ? "Active" : "Inactive"}
-                    />
-                  </td>
+        {staffMembers.length === 0 ? (
+          <EmptyState
+            icon={<Users className="h-5 w-5" />}
+            title="No staff accounts configured"
+            description="Create staff accounts and assign Admin, Pharmacist, or Cashier roles."
+          />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-[#eaf1f8] bg-[#f8fbff] text-xs font-semibold text-slate-500 uppercase">
+                <tr>
+                  <th className="px-5 py-3">Name</th>
+                  <th className="px-5 py-3">Email</th>
+                  <th className="px-5 py-3">Role</th>
+                  <th className="px-5 py-3">Counter PIN</th>
+                  <th className="px-5 py-3">Last Active</th>
+                  <th className="px-5 py-3">Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-[#eaf1f8]">
+                {staffMembers.map((member) => (
+                  <tr key={member.id} className="hover:bg-[#f8fbff]">
+                    <td className="px-5 py-3.5 font-semibold text-slate-900">
+                      {member.name}
+                    </td>
+                    <td className="px-5 py-3.5 text-xs text-slate-600">
+                      {member.email}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <StatusBadge
+                        variant={
+                          member.role === "admin"
+                            ? "info"
+                            : member.role === "pharmacist"
+                            ? "rx"
+                            : "otc"
+                        }
+                        label={member.role.toUpperCase()}
+                      />
+                    </td>
+                    <td className="px-5 py-3.5 text-xs">
+                      <span className="inline-flex items-center gap-1 text-slate-700">
+                        <KeyRound className="h-3.5 w-3.5 text-[#1d6fe2]" />
+                        {member.pinEnabled ? "4-Digit PIN Set" : "Not Set"}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3.5 text-xs text-slate-500">
+                      {member.lastActive}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <StatusBadge
+                        variant={
+                          member.status === "active" ? "safe" : "quarantined"
+                        }
+                        label={
+                          member.status === "active" ? "Active" : "Inactive"
+                        }
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </SectionCard>
 
       {/* Sensitive Action Audit Log */}
@@ -133,40 +149,48 @@ export default function UsersAndAuditPage() {
         }
         noPadding
       >
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-[#eaf1f8] bg-[#f8fbff] text-xs font-semibold text-slate-500 uppercase">
-              <tr>
-                <th className="px-5 py-3">Timestamp</th>
-                <th className="px-5 py-3">Staff Member</th>
-                <th className="px-5 py-3">Action</th>
-                <th className="px-5 py-3">Target</th>
-                <th className="px-5 py-3">Details</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#eaf1f8]">
-              {PREVIEW_AUDIT_LOGS.map((log) => (
-                <tr key={log.id} className="hover:bg-[#f8fbff]">
-                  <td className="px-5 py-3.5 text-xs text-slate-500 whitespace-nowrap">
-                    {log.timestamp}
-                  </td>
-                  <td className="px-5 py-3.5 font-medium text-slate-900">
-                    {log.actor}
-                  </td>
-                  <td className="px-5 py-3.5">
-                    <StatusBadge variant="info" label={log.action} />
-                  </td>
-                  <td className="px-5 py-3.5 font-mono text-xs text-slate-700">
-                    {log.target}
-                  </td>
-                  <td className="px-5 py-3.5 text-xs text-slate-600">
-                    {log.details}
-                  </td>
+        {auditLogs.length === 0 ? (
+          <EmptyState
+            icon={<ShieldCheck className="h-5 w-5" />}
+            title="No audit events recorded"
+            description="Sensitive actions such as voids, price edits, and batch disposals will be logged here."
+          />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-[#eaf1f8] bg-[#f8fbff] text-xs font-semibold text-slate-500 uppercase">
+                <tr>
+                  <th className="px-5 py-3">Timestamp</th>
+                  <th className="px-5 py-3">Staff Member</th>
+                  <th className="px-5 py-3">Action</th>
+                  <th className="px-5 py-3">Target</th>
+                  <th className="px-5 py-3">Details</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-[#eaf1f8]">
+                {auditLogs.map((log) => (
+                  <tr key={log.id} className="hover:bg-[#f8fbff]">
+                    <td className="px-5 py-3.5 text-xs text-slate-500 whitespace-nowrap">
+                      {log.timestamp}
+                    </td>
+                    <td className="px-5 py-3.5 font-medium text-slate-900">
+                      {log.actor}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <StatusBadge variant="info" label={log.action} />
+                    </td>
+                    <td className="px-5 py-3.5 font-mono text-xs text-slate-700">
+                      {log.target}
+                    </td>
+                    <td className="px-5 py-3.5 text-xs text-slate-600">
+                      {log.details}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </SectionCard>
     </div>
   );

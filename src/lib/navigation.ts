@@ -2,21 +2,18 @@ import type { NavGroup, StaffRole } from "@/types/pharmacy";
 
 export const ROLE_META: Record<
   StaffRole,
-  { label: string; staffName: string; defaultRoute: string }
+  { label: string; defaultRoute: string }
 > = {
   admin: {
     label: "Admin / Owner",
-    staffName: "Dr. Elena Santos",
     defaultRoute: "/",
   },
   pharmacist: {
     label: "Pharmacist",
-    staffName: "Marco Villanueva, RPh",
     defaultRoute: "/expiry",
   },
   cashier: {
     label: "Cashier",
-    staffName: "Camille Reyes",
     defaultRoute: "/pos",
   },
 };
@@ -65,7 +62,6 @@ export const NAV_GROUPS: NavGroup[] = [
         href: "/expiry",
         icon: "expiry",
         roles: ["admin", "pharmacist"],
-        badge: "7",
       },
       {
         label: "Stock Adjustments",

@@ -15,8 +15,8 @@ import {
 export default function LoginPage() {
   const router = useRouter();
   const [mode, setMode] = useState<"email" | "pin">("email");
-  const [email, setEmail] = useState("elena.santos@viacare.ph");
-  const [password, setPassword] = useState("••••••••••••");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [pin, setPin] = useState("");
 
   function handlePinDigit(digit: string) {
@@ -109,7 +109,7 @@ export default function LoginPage() {
           </div>
 
           <p className="mt-8 text-xs text-slate-500">
-            ViaCare Pharmacy System • Main Branch Terminal
+            ViaCare Pharmacy System
           </p>
         </div>
 
@@ -168,8 +168,9 @@ export default function LoginPage() {
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
+                    placeholder="name@viacare.ph"
                     required
-                    className="w-full rounded-lg border border-[#dce7f3] bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#1d6fe2] focus:ring-2 focus:ring-[#bfdbfe]"
+                    className="w-full rounded-lg border border-[#dce7f3] bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#1d6fe2] focus:ring-2 focus:ring-[#bfdbfe]"
                   />
                 </div>
 
@@ -185,8 +186,9 @@ export default function LoginPage() {
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter password"
                     required
-                    className="w-full rounded-lg border border-[#dce7f3] bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#1d6fe2] focus:ring-2 focus:ring-[#bfdbfe]"
+                    className="w-full rounded-lg border border-[#dce7f3] bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#1d6fe2] focus:ring-2 focus:ring-[#bfdbfe]"
                   />
                 </div>
 
@@ -262,36 +264,6 @@ export default function LoginPage() {
                 </button>
               </form>
             )}
-
-            {/* Quick Preview Role Links */}
-            <div className="border-t border-[#eaf1f8] pt-4">
-              <p className="mb-2 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-                Quick Preview Access
-              </p>
-              <div className="grid grid-cols-3 gap-2">
-                <button
-                  type="button"
-                  onClick={() => router.push("/")}
-                  className="rounded-lg border border-[#dce7f3] bg-[#f8fbff] px-2.5 py-2 text-xs font-semibold text-slate-700 hover:border-[#1d6fe2] hover:bg-[#ebf3fe] hover:text-[#1d6fe2]"
-                >
-                  Admin
-                </button>
-                <button
-                  type="button"
-                  onClick={() => router.push("/expiry")}
-                  className="rounded-lg border border-[#dce7f3] bg-[#f8fbff] px-2.5 py-2 text-xs font-semibold text-slate-700 hover:border-[#1d6fe2] hover:bg-[#ebf3fe] hover:text-[#1d6fe2]"
-                >
-                  Pharmacist
-                </button>
-                <button
-                  type="button"
-                  onClick={() => router.push("/pos")}
-                  className="rounded-lg border border-[#dce7f3] bg-[#f8fbff] px-2.5 py-2 text-xs font-semibold text-slate-700 hover:border-[#1d6fe2] hover:bg-[#ebf3fe] hover:text-[#1d6fe2]"
-                >
-                  Cashier
-                </button>
-              </div>
-            </div>
           </div>
         </div>
       </div>

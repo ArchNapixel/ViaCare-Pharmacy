@@ -220,7 +220,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         ))}
       </nav>
 
-      {/* Staff footer */}
+      {/* Role footer */}
       <div className="border-t border-[#dce7f3] p-3">
         <div
           className={`flex items-center ${
@@ -229,10 +229,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         >
           {!isCompact ? (
             <div className="min-w-0">
-              <p className="truncate text-xs font-semibold text-slate-900">
-                {activeRoleMeta.staffName}
+              <p className="truncate text-[11px] font-medium text-slate-500">
+                Current Role
               </p>
-              <p className="truncate text-[11px] text-slate-500">
+              <p className="truncate text-xs font-semibold text-slate-900">
                 {activeRoleMeta.label}
               </p>
             </div>
@@ -311,22 +311,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <HeaderSectionTitle />
               </Suspense>
               <p className="hidden text-xs text-slate-500 sm:block">
-                Main Branch • FEFO Protected
+                FEFO Protected Workspace
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2.5">
-            {/* Active Shift indicator */}
+            {/* Neutral shift status indicator */}
             <Link
               href="/pos/shift"
-              className="hidden items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100 md:inline-flex"
+              className="hidden items-center gap-2 rounded-full border border-[#dce7f3] bg-[#f8fbff] px-3 py-1.5 text-xs font-medium text-slate-600 hover:border-[#bfd6f2] hover:text-[#1d6fe2] md:inline-flex"
             >
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              Shift Open • Register 1
+              <span className="h-2 w-2 rounded-full bg-slate-300" />
+              No Active Shift
             </Link>
 
-            {/* Role preview switcher */}
+            {/* Role switcher */}
             <div className="hidden items-center rounded-lg border border-[#dce7f3] bg-[#f8fbff] p-0.5 sm:flex">
               {(["admin", "pharmacist", "cashier"] as StaffRole[]).map((r) => (
                 <button
