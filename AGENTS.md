@@ -15,3 +15,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Project Workflow Rules
+
+- **Plan Before Implementing (Approval Required):** Whenever the user requests changes or prompts for work that modifies the project, first create and present a clear plan with the orchestrator/planner and wait for the user's explicit approval before making any edits or executing changes.
+- **No Automatic Commits or Pushes:** Never run `git commit` or `git push` automatically. The user handles all Git commits and pushes manually.
+- **Recommend a Commit Message:** After every completed change, recommend a clear commit message for the user (using Conventional Commits format, e.g., `feat: ...`, `fix: ...`, `chore: ...`, `docs: ...`).
+- **Assume Prior Changes Are Committed:** Assume all previously completed changes have already been committed by the user unless told otherwise; only suggest a commit message scoped to the newly completed change.
