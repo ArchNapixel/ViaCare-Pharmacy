@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Search,
@@ -16,9 +16,11 @@ import {
   Banknote,
   Smartphone,
   Package,
+  AlertCircle,
 } from "lucide-react";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { productsApi } from "@/lib/api";
 import { formatPHP } from "@/lib/format";
 import type { Product, UnitTier } from "@/types/pharmacy";
 
@@ -41,7 +43,9 @@ type DiscountCustomerType = "Regular" | "Senior Citizen" | "PWD";
 type PaymentMethod = "Cash" | "GCash" | "Maya" | "Card";
 
 export default function PosTerminalPage() {
-  const products: Product[] = [];
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loadingProducts, setLoadingProducts] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
   const [customerType, setCustomerType] =
@@ -52,6 +56,28 @@ export default function PosTerminalPage() {
   const [showCheckoutModal, setShowCheckoutModal] = useState(false);
   const [heldCartsCount, setHeldCartsCount] = useState(0);
   const [cart, setCart] = useState<CartLine[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    productsApi
+      .list()
+      .then((res) => {
+        if (active) setProducts(res.data);
+      })
+      .catch((err) => {
+        if (active) {
+          setLoadError(
+            err instanceof Error ? err.message : "Failed to load products."
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoadingProducts(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const filteredProducts = products.filter((p) => {
     const matchesCategory = category === "All" || p.category === category;
@@ -184,17 +210,27 @@ export default function PosTerminalPage() {
         </div>
 
         {/* Product Grid or Empty State */}
-        {filteredProducts.length === 0 ? (
+        {loadingProducts ? (
+          <div className="rounded-xl border border-[#dce7f3] bg-white py-14 text-center text-sm text-slate-500 shadow-xs">
+            Loading POS catalog...
+          </div>
+        ) : loadError ? (
+          <div className="flex items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 py-10 text-sm text-rose-700">
+            <AlertCircle className="h-4 w-4" />
+            <span>{loadError}</span>
+          </div>
+        ) : filteredProducts.length === 0 ? (
           <div className="rounded-xl border border-[#dce7f3] bg-white shadow-xs">
             <EmptyState
               icon={<Package className="h-5 w-5" />}
               title="No products"
               action={
                 <Link
-                  href="/inventory"
+                  href="/inventory/new"
                   className="inline-flex items-center gap-1.5 rounded-lg bg-[#1d6fe2] px-4 py-2 text-xs font-semibold text-white hover:bg-[#155bc0]"
                 >
-                  Open Inventory
+                  <Plus className="h-4 w-4" />
+                  Add New Item
                 </Link>
               }
             />
@@ -254,21 +290,31 @@ export default function PosTerminalPage() {
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
-                    {product.units.map((u) => (
-                      <button
-                        key={u.tier}
-                        type="button"
-                        onClick={() => addToCart(product, u.tier)}
-                        className="flex-1 rounded-lg border border-[#cfe2fc] bg-[#ebf3fe] px-2 py-1.5 text-center text-xs font-semibold text-[#1d6fe2] transition-colors hover:bg-[#1d6fe2] hover:text-white"
-                      >
-                        <span className="block text-[10px] font-medium opacity-85">
-                          {u.label}
-                        </span>
-                        <span className="tabular-nums">
-                          {formatPHP(u.price)}
-                        </span>
-                      </button>
-                    ))}
+                    {product.units.map((u) => {
+                      const outOfStock =
+                        product.sellableStock < u.conversionQty;
+                      return (
+                        <button
+                          key={u.tier}
+                          type="button"
+                          disabled={outOfStock}
+                          onClick={() => addToCart(product, u.tier)}
+                          title={
+                            outOfStock
+                              ? "Insufficient sellable stock"
+                              : `Add 1 ${u.label}`
+                          }
+                          className="flex-1 rounded-lg border border-[#cfe2fc] bg-[#ebf3fe] px-2 py-1.5 text-center text-xs font-semibold text-[#1d6fe2] transition-colors hover:bg-[#1d6fe2] hover:text-white disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-50 disabled:text-slate-400"
+                        >
+                          <span className="block text-[10px] font-medium opacity-85">
+                            {u.label}
+                          </span>
+                          <span className="tabular-nums">
+                            {formatPHP(u.price)}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </div>

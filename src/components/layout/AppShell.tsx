@@ -22,7 +22,8 @@ import {
   PanelLeftOpen,
 } from "lucide-react";
 import { NAV_GROUPS, ROLE_META } from "@/lib/navigation";
-import type { NavIconName, NavItem, StaffRole } from "@/types/pharmacy";
+import { useAuth } from "@/components/auth/AuthProvider";
+import type { NavIconName, NavItem } from "@/types/pharmacy";
 
 const ICON_MAP: Record<NavIconName, typeof LayoutDashboard> = {
   dashboard: LayoutDashboard,
@@ -147,10 +148,54 @@ function HeaderOpenPosButton() {
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const [role, setRole] = useState<StaffRole>("admin");
+  const { user, loading, error, refreshUser, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [compactSidebar, setCompactSidebar] = useState(false);
 
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#f4f8fc] p-6">
+        <div className="flex items-center gap-3 rounded-xl border border-[#dce7f3] bg-white px-5 py-3.5 text-sm font-medium text-slate-600 shadow-xs">
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#1d6fe2] border-t-transparent" />
+          Verifying session...
+        </div>
+      </div>
+    );
+  }
+
+  if (error && !user) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#f4f8fc] p-6">
+        <div className="w-full max-w-md space-y-4 rounded-2xl border border-[#dce7f3] bg-white p-6 text-center shadow-sm">
+          <p className="text-sm font-semibold text-slate-900">
+            Session check failed
+          </p>
+          <p className="text-xs text-slate-600">{error}</p>
+          <div className="flex items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => void refreshUser()}
+              className="rounded-lg bg-[#1d6fe2] px-4 py-2 text-xs font-semibold text-white hover:bg-[#155bc0]"
+            >
+              Retry
+            </button>
+            <Link
+              href="/login"
+              className="rounded-lg border border-[#dce7f3] bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-[#f8fbff]"
+            >
+              Go to Login
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return null;
+  }
+
+  const role = user.role;
   const isCompact = compactSidebar;
   const activeRoleMeta = ROLE_META[role];
 
@@ -227,17 +272,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {!isCompact ? (
             <div className="min-w-0">
               <p className="truncate text-xs font-semibold text-slate-900">
+                {user.name}
+              </p>
+              <p className="truncate text-[11px] text-slate-500">
                 {activeRoleMeta.label}
               </p>
             </div>
           ) : null}
-          <Link
-            href="/login"
-            title="Sign out / Switch user"
+          <button
+            type="button"
+            onClick={() => void logout()}
+            title="Sign out / Switch account"
+            aria-label="Sign out"
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-[#ebf3fe] hover:text-[#1d6fe2]"
           >
             <LogOut className="h-4 w-4" />
-          </Link>
+          </button>
         </div>
       </div>
     </div>
@@ -316,24 +366,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <span className="h-2 w-2 rounded-full bg-slate-300" />
               No Shift
             </Link>
-
-            {/* Role switcher */}
-            <div className="hidden items-center rounded-lg border border-[#dce7f3] bg-[#f8fbff] p-0.5 sm:flex">
-              {(["admin", "pharmacist", "cashier"] as StaffRole[]).map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  onClick={() => setRole(r)}
-                  className={`rounded-md px-2.5 py-1 text-xs font-medium capitalize transition-colors ${
-                    role === r
-                      ? "bg-[#1d6fe2] text-white shadow-2xs"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  {r}
-                </button>
-              ))}
-            </div>
 
             <Suspense fallback={null}>
               <HeaderOpenPosButton />

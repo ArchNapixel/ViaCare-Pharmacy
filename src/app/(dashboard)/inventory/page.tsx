@@ -1,19 +1,44 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Search, PackagePlus, Plus, Eye, Package } from "lucide-react";
+import { Search, Plus, Eye, Package, AlertCircle } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { productsApi } from "@/lib/api";
 import { formatPHP } from "@/lib/format";
 import type { Product } from "@/types/pharmacy";
 
 export default function InventoryPage() {
-  const products: Product[] = [];
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [rxFilter, setRxFilter] = useState<"all" | "rx" | "otc">("all");
+
+  useEffect(() => {
+    let active = true;
+    productsApi
+      .list()
+      .then((res) => {
+        if (active) setProducts(res.data);
+      })
+      .catch((err) => {
+        if (active) {
+          setError(
+            err instanceof Error ? err.message : "Failed to load inventory."
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const filteredProducts = products.filter((p) => {
     const matchesRx =
@@ -39,20 +64,13 @@ export default function InventoryPage() {
             >
               Adjustments
             </Link>
-            <button
-              type="button"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#cfe2fc] bg-[#ebf3fe] px-3.5 py-2 text-xs font-semibold text-[#1d6fe2] hover:bg-[#dbeafe]"
-            >
-              <PackagePlus className="h-4 w-4" />
-              Receive Batch
-            </button>
-            <button
-              type="button"
+            <Link
+              href="/inventory/new"
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#1d6fe2] px-4 py-2 text-xs font-semibold text-white hover:bg-[#155bc0]"
             >
               <Plus className="h-4 w-4" />
-              Add Product
-            </button>
+              Add New Item
+            </Link>
           </>
         }
       />
@@ -91,10 +109,28 @@ export default function InventoryPage() {
         }
         noPadding
       >
-        {filteredProducts.length === 0 ? (
+        {loading ? (
+          <div className="py-12 text-center text-sm text-slate-500">
+            Loading inventory...
+          </div>
+        ) : error ? (
+          <div className="flex items-center justify-center gap-2 py-12 text-sm text-rose-600">
+            <AlertCircle className="h-4 w-4" />
+            <span>{error}</span>
+          </div>
+        ) : filteredProducts.length === 0 ? (
           <EmptyState
             icon={<Package className="h-5 w-5" />}
             title="No products yet"
+            action={
+              <Link
+                href="/inventory/new"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#1d6fe2] px-4 py-2 text-xs font-semibold text-white hover:bg-[#155bc0]"
+              >
+                <Plus className="h-4 w-4" />
+                Add New Item
+              </Link>
+            }
           />
         ) : (
           <div className="overflow-x-auto">

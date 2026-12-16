@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, KeyRound, Mail, Delete } from "lucide-react";
+import { Plus, KeyRound, Mail, Delete, AlertCircle } from "lucide-react";
+import { authApi } from "@/lib/api";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -10,21 +11,47 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [pin, setPin] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   function handlePinDigit(digit: string) {
+    setError(null);
     if (pin.length < 4) {
       setPin((prev) => prev + digit);
     }
   }
 
-  function handleEmailSubmit(e: React.FormEvent) {
+  async function handleEmailSubmit(e: React.FormEvent) {
     e.preventDefault();
-    router.push("/");
+    setError(null);
+    setSubmitting(true);
+    try {
+      await authApi.login(email.trim(), password);
+      router.replace("/");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Sign in failed.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
-  function handlePinSubmit(e: React.FormEvent) {
+  async function handlePinSubmit(e: React.FormEvent) {
     e.preventDefault();
-    router.push("/pos");
+    if (pin.length !== 4) {
+      setError("Please enter your 4-digit PIN.");
+      return;
+    }
+    setError(null);
+    setSubmitting(true);
+    try {
+      await authApi.pinLogin(pin);
+      router.replace("/pos");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Invalid 4-digit PIN.");
+      setPin("");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -43,7 +70,10 @@ export default function LoginPage() {
           <div className="grid grid-cols-2 rounded-lg border border-[#dce7f3] bg-[#f8fbff] p-1">
             <button
               type="button"
-              onClick={() => setMode("email")}
+              onClick={() => {
+                setMode("email");
+                setError(null);
+              }}
               className={`flex items-center justify-center gap-1.5 rounded-md py-2 text-xs font-semibold transition-colors ${
                 mode === "email"
                   ? "bg-[#1d6fe2] text-white shadow-2xs"
@@ -55,7 +85,10 @@ export default function LoginPage() {
             </button>
             <button
               type="button"
-              onClick={() => setMode("pin")}
+              onClick={() => {
+                setMode("pin");
+                setError(null);
+              }}
               className={`flex items-center justify-center gap-1.5 rounded-md py-2 text-xs font-semibold transition-colors ${
                 mode === "pin"
                   ? "bg-[#1d6fe2] text-white shadow-2xs"
@@ -66,6 +99,13 @@ export default function LoginPage() {
               PIN
             </button>
           </div>
+
+          {error ? (
+            <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs text-rose-700">
+              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>{error}</span>
+            </div>
+          ) : null}
 
           {mode === "email" ? (
             <form onSubmit={handleEmailSubmit} className="space-y-4">
@@ -107,9 +147,10 @@ export default function LoginPage() {
 
               <button
                 type="submit"
-                className="w-full rounded-lg bg-[#1d6fe2] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#155bc0]"
+                disabled={submitting}
+                className="w-full rounded-lg bg-[#1d6fe2] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#155bc0] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Sign In
+                {submitting ? "Signing In..." : "Sign In"}
               </button>
             </form>
           ) : (
@@ -166,9 +207,10 @@ export default function LoginPage() {
 
               <button
                 type="submit"
-                className="w-full rounded-lg bg-[#1d6fe2] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#155bc0]"
+                disabled={submitting || pin.length !== 4}
+                className="w-full rounded-lg bg-[#1d6fe2] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#155bc0] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Unlock POS
+                {submitting ? "Unlocking..." : "Unlock POS"}
               </button>
             </form>
           )}
