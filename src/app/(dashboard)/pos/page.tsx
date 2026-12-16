@@ -159,14 +159,9 @@ export default function PosTerminalPage() {
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Scan barcode or search brand name, generic name, or SKU..."
+                placeholder="Search or scan barcode..."
                 className="w-full rounded-lg border border-[#dce7f3] bg-[#f8fbff] py-2.5 pr-4 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1d6fe2] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#bfdbfe]"
               />
-            </div>
-            <div className="flex items-center gap-2 text-xs text-slate-500">
-              <span className="rounded-md border border-[#dce7f3] bg-[#f8fbff] px-2.5 py-1.5 font-medium text-[#1d6fe2]">
-                FEFO Auto-Select Active
-              </span>
             </div>
           </div>
 
@@ -193,14 +188,13 @@ export default function PosTerminalPage() {
           <div className="rounded-xl border border-[#dce7f3] bg-white shadow-xs">
             <EmptyState
               icon={<Package className="h-5 w-5" />}
-              title="No products available"
-              description="Add products and receive inventory batches in the catalog to start selling at the POS counter."
+              title="No products"
               action={
                 <Link
                   href="/inventory"
                   className="inline-flex items-center gap-1.5 rounded-lg bg-[#1d6fe2] px-4 py-2 text-xs font-semibold text-white hover:bg-[#155bc0]"
                 >
-                  Go to Product Catalog
+                  Open Inventory
                 </Link>
               }
             />
@@ -318,7 +312,7 @@ export default function PosTerminalPage() {
           {/* Discount / Customer Type */}
           <div className="space-y-2 border-b border-[#eaf1f8] bg-[#f8fbff] px-4 py-3">
             <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
-              Customer &amp; Tax Classification
+              Customer
             </p>
             <div className="grid grid-cols-3 gap-1.5">
               {(
@@ -353,7 +347,7 @@ export default function PosTerminalPage() {
           <div className="max-h-[340px] divide-y divide-[#eaf1f8] overflow-y-auto px-4">
             {cart.length === 0 ? (
               <div className="py-12 text-center text-sm text-slate-500">
-                Cart is empty. Select a medicine unit to add items.
+                Cart is empty
               </div>
             ) : (
               cart.map((line) => {
@@ -489,7 +483,7 @@ export default function PosTerminalPage() {
               onClick={() => setShowCheckoutModal(true)}
               className="w-full rounded-lg bg-[#1d6fe2] py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#155bc0] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Proceed to Payment ({formatPHP(netPayable)})
+              Pay ({formatPHP(netPayable)})
             </button>
           </div>
         </div>
@@ -599,7 +593,7 @@ export default function PosTerminalPage() {
                   onClick={() => setShowCheckoutModal(false)}
                   className="rounded-lg border border-[#dce7f3] bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-[#f4f8fc]"
                 >
-                  Back to Cart
+                  Cancel
                 </button>
                 <button
                   type="button"
@@ -608,7 +602,7 @@ export default function PosTerminalPage() {
                 >
                   <Printer className="h-3.5 w-3.5" />
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  Confirm &amp; Print Receipt
+                  Confirm &amp; Print
                 </button>
               </div>
             </div>

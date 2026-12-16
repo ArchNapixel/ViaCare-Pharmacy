@@ -30,23 +30,21 @@ export default function InventoryPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Catalog & Batches"
-        title="Product Catalog & Stock-In"
-        description="Manage medicine masters, multi-unit conversions (Piece / Blister / Box), and receive new supplier batches."
+        title="Inventory"
         actions={
           <>
             <Link
               href="/inventory/adjustments"
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#dce7f3] bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-[#f8fbff]"
             >
-              Stock Adjustments
+              Adjustments
             </Link>
             <button
               type="button"
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#cfe2fc] bg-[#ebf3fe] px-3.5 py-2 text-xs font-semibold text-[#1d6fe2] hover:bg-[#dbeafe]"
             >
               <PackagePlus className="h-4 w-4" />
-              Receive Batch (Stock-In)
+              Receive Batch
             </button>
             <button
               type="button"
@@ -60,8 +58,7 @@ export default function InventoryPage() {
       />
 
       <SectionCard
-        title={`Medicine Catalog (${filteredProducts.length})`}
-        description="Sellable stock excludes expired and quarantined batches."
+        title={`Products (${filteredProducts.length})`}
         action={
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
@@ -97,8 +94,7 @@ export default function InventoryPage() {
         {filteredProducts.length === 0 ? (
           <EmptyState
             icon={<Package className="h-5 w-5" />}
-            title="No products in catalog"
-            description="Add your first medicine or pharmacy item to begin tracking stock levels, multi-unit prices, and FEFO batches."
+            title="No products yet"
           />
         ) : (
           <div className="overflow-x-auto">

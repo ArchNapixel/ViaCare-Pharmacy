@@ -32,9 +32,7 @@ export default function ReportsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Analytics & Compliance"
-        title="Reports & Exports"
-        description="Export pharmacy financial summaries, batch valuation, expiry loss projections, and PH VAT / SC-PWD books."
+        title="Reports"
         actions={
           <>
             <button
@@ -49,7 +47,7 @@ export default function ReportsPage() {
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#1d6fe2] px-4 py-2 text-xs font-semibold text-white hover:bg-[#155bc0]"
             >
               <Download className="h-4 w-4" />
-              Export PDF Report
+              Export PDF
             </button>
           </>
         }
@@ -57,38 +55,34 @@ export default function ReportsPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          label="Month-to-Date Sales"
+          label="MTD Sales"
           value={formatPHP(0)}
-          sublabel="No sales recorded"
           icon={<BarChart3 className="h-5 w-5" />}
           tone="blue"
         />
         <StatCard
-          label="Estimated Gross Margin"
+          label="Gross Margin"
           value="0.0%"
           sublabel={formatPHP(0)}
           icon={<TrendingUp className="h-5 w-5" />}
           tone="emerald"
         />
         <StatCard
-          label="Inventory Cost Value"
+          label="Inventory Value"
           value={formatPHP(0)}
-          sublabel="0 active SKU lines"
           icon={<Package className="h-5 w-5" />}
           tone="blue"
         />
         <StatCard
-          label="SC / PWD Discounts Granted"
+          label="SC / PWD Discounts"
           value={formatPHP(0)}
-          sublabel="BIR VAT-exempt summary"
           icon={<Percent className="h-5 w-5" />}
           tone="amber"
         />
       </div>
 
       <SectionCard
-        title="Report Explorer"
-        description="Select a report category to preview before exporting."
+        title="Preview"
         action={
           <div className="flex flex-wrap gap-1.5">
             {REPORT_TABS.map((tab) => (
@@ -111,8 +105,7 @@ export default function ReportsPage() {
       >
         <EmptyState
           icon={<BarChart3 className="h-5 w-5" />}
-          title={`No ${activeTabLabel} data available`}
-          description="Once sales, inventory batches, and shifts are recorded, live summary tables will generate here for CSV and PDF export."
+          title={`No data for ${activeTabLabel}`}
         />
       </SectionCard>
     </div>

@@ -12,9 +12,7 @@ export default function StockAdjustmentsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Inventory Control"
-        title="Stock Adjustments & Physical Count"
-        description="Immutable ledger of damaged, spilled, expired write-offs, shrinkage, and cycle-count variances."
+        title="Stock Adjustments"
         actions={
           <button
             type="button"
@@ -28,38 +26,30 @@ export default function StockAdjustmentsPage() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard
-          label="Adjustments This Month"
+          label="This Month"
           value={String(adjustments.length)}
-          sublabel="Reason-coded entries"
           icon={<SlidersHorizontal className="h-5 w-5" />}
           tone="blue"
         />
         <StatCard
           label="Expired Write-Offs"
           value="0 pcs"
-          sublabel="Blocked from POS counter"
           icon={<AlertOctagon className="h-5 w-5" />}
           tone="rose"
         />
         <StatCard
-          label="Cycle Count Accuracy"
+          label="Count Accuracy"
           value="—"
-          sublabel="No physical audit recorded yet"
           icon={<ClipboardCheck className="h-5 w-5" />}
           tone="emerald"
         />
       </div>
 
-      <SectionCard
-        title="Adjustment Audit Ledger"
-        description="Every stock modification requires a reason code and staff attribution."
-        noPadding
-      >
+      <SectionCard title="Adjustments" noPadding>
         {adjustments.length === 0 ? (
           <EmptyState
             icon={<SlidersHorizontal className="h-5 w-5" />}
-            title="No stock adjustments recorded"
-            description="Damaged items, expired write-offs, and cycle-count variances will appear in this audit ledger."
+            title="No adjustments yet"
           />
         ) : (
           <div className="overflow-x-auto">

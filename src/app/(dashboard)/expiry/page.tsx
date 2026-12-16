@@ -17,11 +17,11 @@ import { formatPHP, getExpiryLabel } from "@/lib/format";
 import type { ExpiryBucket, Product } from "@/types/pharmacy";
 
 const BUCKET_TABS: { key: "all" | ExpiryBucket; label: string }[] = [
-  { key: "all", label: "All Batches" },
-  { key: "expired", label: "Expired (POS-Blocked)" },
-  { key: "critical", label: "Critical (≤30d)" },
-  { key: "warning", label: "Warning (31–90d)" },
-  { key: "safe", label: "Safe (>90d)" },
+  { key: "all", label: "All" },
+  { key: "expired", label: "Expired" },
+  { key: "critical", label: "≤30d" },
+  { key: "warning", label: "31–90d" },
+  { key: "safe", label: ">90d" },
   { key: "quarantined", label: "Quarantined" },
 ];
 
@@ -57,46 +57,40 @@ export default function ExpiryMonitorPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        eyebrow="FEFO Command Center"
-        title="Expiry & Batch Monitor"
-        description="First Expired, First Out (FEFO) prioritization — block expired stock, quarantine defective lots, and clear near-expiry items."
-      />
+      <PageHeader title="Expiry Monitor" />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          label="Expired (POS-Blocked)"
+          label="Expired"
           value={String(expiredCount)}
-          sublabel="Cannot be sold at counter"
           icon={<ShieldAlert className="h-5 w-5" />}
           tone="rose"
         />
         <StatCard
-          label="Critical (≤30 Days)"
+          label="Critical (≤30d)"
           value={String(criticalBatches.length)}
-          sublabel={`Value at risk: ${formatPHP(criticalValue)}`}
+          sublabel={
+            criticalValue > 0 ? `At risk: ${formatPHP(criticalValue)}` : undefined
+          }
           icon={<CalendarClock className="h-5 w-5" />}
           tone="rose"
         />
         <StatCard
-          label="Warning (31–90 Days)"
+          label="Warning (31–90d)"
           value={String(warningCount)}
-          sublabel="Prioritized automatically by FEFO"
           icon={<AlertTriangle className="h-5 w-5" />}
           tone="amber"
         />
         <StatCard
-          label="Safe Batches (>90 Days)"
+          label="Safe (>90d)"
           value={String(allBatches.filter((b) => b.bucket === "safe").length)}
-          sublabel="Healthy shelf life"
           icon={<CheckCircle2 className="h-5 w-5" />}
           tone="emerald"
         />
       </div>
 
       <SectionCard
-        title="Batch Expiry Queue (Sorted Soonest First)"
-        description="Use 1-click actions to quarantine expired lots, apply near-expiry markdowns, or dispose."
+        title="Batches"
         action={
           <div className="flex flex-wrap gap-1.5">
             {BUCKET_TABS.map((tab) => (
@@ -120,14 +114,13 @@ export default function ExpiryMonitorPage() {
         {filteredBatches.length === 0 ? (
           <EmptyState
             icon={<CalendarClock className="h-5 w-5" />}
-            title="No batches tracked yet"
-            description="Receive stock batches in the Product Catalog to monitor lot expiration dates and FEFO queues here."
+            title="No batches tracked"
             action={
               <Link
                 href="/inventory"
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[#1d6fe2] px-4 py-2 text-xs font-semibold text-white hover:bg-[#155bc0]"
               >
-                Go to Product Catalog
+                Open Inventory
               </Link>
             }
           />

@@ -28,9 +28,7 @@ export default function SettingsPage() {
   return (
     <form onSubmit={handleSave} className="space-y-6">
       <PageHeader
-        eyebrow="System Configuration"
-        title="Store & System Settings"
-        description="Configure ViaCare branch details, Philippine VAT and SC/PWD discount rules, FEFO thresholds, and receipt printing."
+        title="Settings"
         actions={
           <button
             type="submit"
@@ -39,12 +37,12 @@ export default function SettingsPage() {
             {saved ? (
               <>
                 <Check className="h-4 w-4" />
-                Settings Saved
+                Saved
               </>
             ) : (
               <>
                 <Save className="h-4 w-4" />
-                Save Changes
+                Save
               </>
             )}
           </button>
@@ -52,20 +50,17 @@ export default function SettingsPage() {
       />
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <SectionCard
-          title="Store Profile & Receipt Header"
-          description="Printed at the top of Official Receipts and Z-Reading summaries."
-        >
+        <SectionCard title="Store Profile">
           <div className="space-y-4">
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-slate-700">
-                Pharmacy / Branch Name
+                Pharmacy Name
               </label>
               <input
                 type="text"
                 value={storeName}
                 onChange={(e) => setStoreName(e.target.value)}
-                placeholder="e.g., ViaCare Pharmacy — Main Branch"
+                placeholder="ViaCare Pharmacy"
                 className="w-full rounded-lg border border-[#dce7f3] px-3 py-2 text-sm placeholder:text-slate-400 focus:border-[#1d6fe2] focus:outline-none"
               />
             </div>
@@ -85,7 +80,7 @@ export default function SettingsPage() {
               </div>
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-slate-700">
-                  Contact Number
+                  Phone
                 </label>
                 <input
                   type="text"
@@ -99,7 +94,7 @@ export default function SettingsPage() {
 
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-slate-700">
-                Branch Address
+                Address
               </label>
               <textarea
                 rows={2}
@@ -112,15 +107,12 @@ export default function SettingsPage() {
           </div>
         </SectionCard>
 
-        <SectionCard
-          title="Tax, Discounts & FEFO Rules"
-          description="Philippine VAT computation and expiry alert windows."
-        >
+        <SectionCard title="Tax & Expiry">
           <div className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-slate-700">
-                  Standard VAT Rate (%)
+                  VAT (%)
                 </label>
                 <input
                   type="number"
@@ -131,7 +123,7 @@ export default function SettingsPage() {
               </div>
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-slate-700">
-                  Senior Citizen / PWD Discount (%)
+                  SC / PWD Discount (%)
                 </label>
                 <input
                   type="number"
@@ -145,7 +137,7 @@ export default function SettingsPage() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-slate-700">
-                  Critical Expiry Threshold (Days)
+                  Critical Expiry (Days)
                 </label>
                 <input
                   type="number"
@@ -156,7 +148,7 @@ export default function SettingsPage() {
               </div>
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-slate-700">
-                  Warning Expiry Threshold (Days)
+                  Warning Expiry (Days)
                 </label>
                 <input
                   type="number"
@@ -169,7 +161,7 @@ export default function SettingsPage() {
 
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-slate-700">
-                Default Receipt Paper Format
+                Receipt Format
               </label>
               <div className="grid grid-cols-3 gap-2">
                 {(["58mm", "80mm", "A4"] as const).map((fmt) => (

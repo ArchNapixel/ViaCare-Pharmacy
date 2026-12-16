@@ -20,27 +20,22 @@ async function ProductDetailContent({
           className="inline-flex items-center gap-1 text-[#1d6fe2] hover:underline"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Product Catalog
+          Inventory
         </Link>
       </div>
 
-      <PageHeader
-        eyebrow="Product Stock Card"
-        title={`Product ${id}`}
-        description="Multi-unit selling conversions, FEFO batch breakdown, and stock movement card."
-      />
+      <PageHeader title={`Product ${id}`} />
 
-      <SectionCard title="Product & Batch Details" noPadding>
+      <SectionCard title="Details" noPadding>
         <EmptyState
           icon={<Package className="h-5 w-5" />}
           title="Product not found"
-          description="No product record matches this ID yet."
           action={
             <Link
               href="/inventory"
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#1d6fe2] px-4 py-2 text-xs font-semibold text-white hover:bg-[#155bc0]"
             >
-              Return to Product Catalog
+              Back to Inventory
             </Link>
           }
         />

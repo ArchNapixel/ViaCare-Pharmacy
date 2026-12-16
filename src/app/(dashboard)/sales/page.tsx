@@ -32,23 +32,20 @@ export default function SalesPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Counter Ledger"
-        title="Sales History & Receipts"
-        description="Inspect completed Official Receipts, dispensed FEFO lot numbers, VAT/SC-PWD totals, and supervisor voids."
+        title="Sales"
         actions={
           <Link
             href="/pos"
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#1d6fe2] px-4 py-2 text-xs font-semibold text-white hover:bg-[#155bc0]"
           >
             <Receipt className="h-4 w-4" />
-            New Counter Sale
+            New Sale
           </Link>
         }
       />
 
       <SectionCard
-        title="Official Receipts"
-        description="Select a receipt to view dispensed batches, reprint, or process a void/return."
+        title="Receipts"
         action={
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
@@ -84,14 +81,13 @@ export default function SalesPage() {
         {filteredSales.length === 0 ? (
           <EmptyState
             icon={<Receipt className="h-5 w-5" />}
-            title="No sales receipts yet"
-            description="Completed POS transactions will appear here with dispensed batch details, payment method, and tax breakdown."
+            title="No receipts yet"
             action={
               <Link
                 href="/pos"
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[#1d6fe2] px-4 py-2 text-xs font-semibold text-white hover:bg-[#155bc0]"
               >
-                Open POS Terminal
+                Open POS
               </Link>
             }
           />

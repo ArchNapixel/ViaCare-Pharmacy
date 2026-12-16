@@ -29,19 +29,19 @@ export const NAV_GROUPS: NavGroup[] = [
         roles: ["admin", "pharmacist", "cashier"],
       },
       {
-        label: "POS Terminal",
+        label: "POS",
         href: "/pos",
         icon: "pos",
         roles: ["admin", "pharmacist", "cashier"],
       },
       {
-        label: "Shift & Drawer",
+        label: "Shift",
         href: "/pos/shift",
         icon: "shift",
         roles: ["admin", "pharmacist", "cashier"],
       },
       {
-        label: "Sales & Receipts",
+        label: "Sales",
         href: "/sales",
         icon: "sales",
         roles: ["admin", "pharmacist", "cashier"],
@@ -52,19 +52,19 @@ export const NAV_GROUPS: NavGroup[] = [
     title: "Inventory",
     items: [
       {
-        label: "Product Catalog",
+        label: "Inventory",
         href: "/inventory",
         icon: "inventory",
         roles: ["admin", "pharmacist"],
       },
       {
-        label: "FEFO Expiry Monitor",
+        label: "Expiry",
         href: "/expiry",
         icon: "expiry",
         roles: ["admin", "pharmacist"],
       },
       {
-        label: "Stock Adjustments",
+        label: "Adjustments",
         href: "/inventory/adjustments",
         icon: "adjustments",
         roles: ["admin", "pharmacist"],
@@ -75,7 +75,7 @@ export const NAV_GROUPS: NavGroup[] = [
     title: "Insights",
     items: [
       {
-        label: "Reports & Exports",
+        label: "Reports",
         href: "/reports",
         icon: "reports",
         roles: ["admin", "pharmacist"],
@@ -86,13 +86,13 @@ export const NAV_GROUPS: NavGroup[] = [
     title: "Administration",
     items: [
       {
-        label: "Staff & Audit Log",
+        label: "Staff & Audit",
         href: "/users",
         icon: "users",
         roles: ["admin"],
       },
       {
-        label: "Store Settings",
+        label: "Settings",
         href: "/settings",
         icon: "settings",
         roles: ["admin"],

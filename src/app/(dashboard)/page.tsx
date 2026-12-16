@@ -21,9 +21,7 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Operations Overview"
-        title="ViaCare Pharmacy Dashboard"
-        description="Real-time summary of counter sales, cash drawer shift status, low-stock items, and FEFO expiry alerts."
+        title="Dashboard"
         actions={
           <>
             <Link
@@ -38,7 +36,7 @@ export default function DashboardPage() {
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#1d6fe2] px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#155bc0]"
             >
               <ShoppingCart className="h-4 w-4" />
-              New POS Sale
+              New Sale
             </Link>
           </>
         }
@@ -47,30 +45,26 @@ export default function DashboardPage() {
       {/* KPI Row */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          label="Today's Gross Sales"
+          label="Today's Sales"
           value={formatPHP(0)}
-          sublabel="No transactions recorded today"
           icon={<Banknote className="h-5 w-5" />}
           tone="blue"
         />
         <StatCard
-          label="Completed Transactions"
+          label="Transactions"
           value="0"
-          sublabel="Ready for counter checkout"
           icon={<Receipt className="h-5 w-5" />}
           tone="emerald"
         />
         <StatCard
-          label="Low-Stock Products"
+          label="Low Stock"
           value="0"
-          sublabel="Below reorder threshold"
           icon={<AlertTriangle className="h-5 w-5" />}
           tone="amber"
         />
         <StatCard
-          label="Critical / Expired Batches"
+          label="Critical / Expired"
           value="0"
-          sublabel="Action required in FEFO monitor"
           icon={<CalendarClock className="h-5 w-5" />}
           tone="rose"
         />
@@ -91,11 +85,11 @@ export default function DashboardPage() {
                 <StatusBadge variant="quarantined" label="Closed" />
               </div>
               <p className="mt-1 text-xs text-slate-600">
-                No active shift open • Opening Float:{" "}
+                Float:{" "}
                 <span className="tabular-nums font-medium">
                   {formatPHP(0)}
                 </span>{" "}
-                • Expected Drawer:{" "}
+                • Expected:{" "}
                 <span className="tabular-nums font-semibold text-slate-900">
                   {formatPHP(0)}
                 </span>
@@ -106,7 +100,7 @@ export default function DashboardPage() {
             href="/pos/shift"
             className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#bfd6f2] bg-white px-3.5 py-2 text-xs font-semibold text-[#1d6fe2] hover:bg-[#ebf3fe]"
           >
-            Open Shift / Z-Read
+            Open Shift
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
@@ -119,7 +113,6 @@ export default function DashboardPage() {
             <p className="mt-1 tabular-nums text-xl font-semibold text-slate-900">
               {formatPHP(0)}
             </p>
-            <p className="text-xs text-slate-500">No sales recorded yet</p>
           </div>
           <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#cfe2fc] bg-[#ebf3fe] text-[#1d6fe2]">
             <TrendingUp className="h-5 w-5" />
@@ -130,42 +123,38 @@ export default function DashboardPage() {
       {/* Actionable Alert Feeds */}
       <div className="grid gap-6 lg:grid-cols-2">
         <SectionCard
-          title="FEFO Expiry Alerts"
-          description="Expired batches are POS-blocked; critical batches expire within 30 days."
+          title="Expiry Alerts"
           action={
             <Link
               href="/expiry"
               className="text-xs font-semibold text-[#1d6fe2] hover:underline"
             >
-              Open Expiry Monitor →
+              View All →
             </Link>
           }
           noPadding
         >
           <EmptyState
             icon={<CalendarClock className="h-5 w-5" />}
-            title="No expiring or expired batches"
-            description="Receive inventory batches with expiration dates to track FEFO alerts here."
+            title="No expiring batches"
           />
         </SectionCard>
 
         <SectionCard
-          title="Low-Stock Reorder Needed"
-          description="Sellable stock (excluding expired/quarantined lots) at or below reorder level."
+          title="Low Stock"
           action={
             <Link
               href="/inventory"
               className="text-xs font-semibold text-[#1d6fe2] hover:underline"
             >
-              View Catalog →
+              View All →
             </Link>
           }
           noPadding
         >
           <EmptyState
             icon={<AlertTriangle className="h-5 w-5" />}
-            title="No low-stock products"
-            description="Products at or below their configured reorder threshold will appear here."
+            title="No low-stock items"
           />
         </SectionCard>
       </div>

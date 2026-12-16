@@ -12,69 +12,24 @@ export default function UsersAndAuditPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Access Control & Security"
-        title="Staff, Roles & Audit Log"
-        description="Manage role-based access (Admin, Pharmacist, Cashier), 4-digit counter PINs, and sensitive action logs."
+        title="Staff & Audit"
         actions={
           <button
             type="button"
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#1d6fe2] px-4 py-2 text-xs font-semibold text-white hover:bg-[#155bc0]"
           >
             <UserPlus className="h-4 w-4" />
-            Add Staff Account
+            Add Staff
           </button>
         }
       />
 
-      {/* Role Summary Cards */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-xl border border-[#dce7f3] bg-white p-5">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-900">
-              Admin / Owner
-            </h2>
-            <StatusBadge variant="info" label="Full Access" />
-          </div>
-          <p className="mt-2 text-xs text-slate-600">
-            Full control over POS, Inventory, Expiry disposals, Reports, Staff
-            RBAC, Audit Logs, and Store Settings.
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-[#dce7f3] bg-white p-5">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-900">Pharmacist</h2>
-            <StatusBadge variant="rx" label="Clinical & Stock" />
-          </div>
-          <p className="mt-2 text-xs text-slate-600">
-            Manages POS, Shift reconciliation, Product Catalog, FEFO Expiry
-            Monitor, Stock Adjustments, and Reports.
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-[#dce7f3] bg-white p-5">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-900">Cashier</h2>
-            <StatusBadge variant="otc" label="Counter Only" />
-          </div>
-          <p className="mt-2 text-xs text-slate-600">
-            Operates Dashboard, POS Terminal, Shift Cash Drawer, and Sales &amp;
-            Receipt lookups. Voids require supervisor approval.
-          </p>
-        </div>
-      </div>
-
       {/* Staff Directory */}
-      <SectionCard
-        title="Staff Directory"
-        description="Active ViaCare Pharmacy accounts and counter PIN status."
-        noPadding
-      >
+      <SectionCard title="Staff" noPadding>
         {staffMembers.length === 0 ? (
           <EmptyState
             icon={<Users className="h-5 w-5" />}
-            title="No staff accounts configured"
-            description="Create staff accounts and assign Admin, Pharmacist, or Cashier roles."
+            title="No staff accounts"
           />
         ) : (
           <div className="overflow-x-auto">
@@ -138,22 +93,11 @@ export default function UsersAndAuditPage() {
       </SectionCard>
 
       {/* Sensitive Action Audit Log */}
-      <SectionCard
-        title="Sensitive Action Audit Log"
-        description="Immutable log of receipt voids, price changes, batch quarantines, and setting updates."
-        action={
-          <span className="inline-flex items-center gap-1 text-xs font-medium text-[#1d6fe2]">
-            <ShieldCheck className="h-4 w-4" />
-            Tamper-Evident Log
-          </span>
-        }
-        noPadding
-      >
+      <SectionCard title="Audit Log" noPadding>
         {auditLogs.length === 0 ? (
           <EmptyState
             icon={<ShieldCheck className="h-5 w-5" />}
-            title="No audit events recorded"
-            description="Sensitive actions such as voids, price edits, and batch disposals will be logged here."
+            title="No audit events"
           />
         ) : (
           <div className="overflow-x-auto">

@@ -14,9 +14,7 @@ export default function ShiftPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Counter Reconciliation"
-        title="Shift & Cash Drawer (Z-Reading)"
-        description="Track opening float, mid-shift cash drops/replenishments, and end-of-shift drawer counts."
+        title="Shift & Drawer"
         actions={
           <>
             <button
@@ -24,14 +22,14 @@ export default function ShiftPage() {
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#dce7f3] bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-[#f8fbff]"
             >
               <ArrowDownCircle className="h-4 w-4 text-[#1d6fe2]" />
-              Log Cash-In / Drop
+              Cash-In / Drop
             </button>
             <button
               type="button"
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#1d6fe2] px-4 py-2 text-xs font-semibold text-white hover:bg-[#155bc0]"
             >
               <FileCheck2 className="h-4 w-4" />
-              Open / Close Shift
+              Open Shift
             </button>
           </>
         }
@@ -41,28 +39,24 @@ export default function ShiftPage() {
         <StatCard
           label="Opening Float"
           value={formatPHP(0)}
-          sublabel="No active shift open"
           icon={<Wallet className="h-5 w-5" />}
           tone="blue"
         />
         <StatCard
-          label="Cash Sales Collected"
+          label="Cash Sales"
           value={formatPHP(0)}
-          sublabel="Excluding GCash, Maya & Card"
           icon={<ArrowUpCircle className="h-5 w-5" />}
           tone="emerald"
         />
         <StatCard
-          label="Net Cash-In / Drops"
+          label="Cash-In / Drops"
           value={formatPHP(0)}
-          sublabel="No drawer drops logged"
           icon={<ArrowDownCircle className="h-5 w-5" />}
           tone="amber"
         />
         <StatCard
-          label="Expected Cash in Drawer"
+          label="Expected Cash"
           value={formatPHP(expectedCash)}
-          sublabel="Calculated from shift events"
           icon={<FileCheck2 className="h-5 w-5" />}
           tone="blue"
         />
@@ -70,16 +64,14 @@ export default function ShiftPage() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <SectionCard
-          title="Cash Drawer Movement Log"
-          description="Chronological drawer activity for the active shift."
+          title="Drawer Log"
           className="lg:col-span-2"
           noPadding
         >
           {shiftEvents.length === 0 ? (
             <EmptyState
               icon={<Wallet className="h-5 w-5" />}
-              title="No cash drawer events yet"
-              description="Open a register shift with an opening float to begin tracking cash sales, drops, and Z-Reading totals."
+              title="No drawer events"
             />
           ) : (
             <div className="overflow-x-auto">
@@ -125,38 +117,31 @@ export default function ShiftPage() {
           )}
         </SectionCard>
 
-        <SectionCard
-          title="Z-Reading Tender Summary"
-          description="Breakdown by tender type for end-of-shift verification."
-        >
+        <SectionCard title="Tender Summary">
           <div className="space-y-3 text-sm">
             <div className="flex justify-between">
-              <span className="text-slate-600">Cash Tender</span>
+              <span className="text-slate-600">Cash</span>
               <span className="tabular-nums font-semibold text-slate-900">
                 {formatPHP(0)}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-600">GCash / Maya E-Wallet</span>
+              <span className="text-slate-600">GCash / Maya</span>
               <span className="tabular-nums font-semibold text-slate-900">
                 {formatPHP(0)}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-600">Debit / Credit Card</span>
+              <span className="text-slate-600">Card</span>
               <span className="tabular-nums font-semibold text-slate-900">
                 {formatPHP(0)}
               </span>
             </div>
             <div className="flex justify-between border-t border-[#eaf1f8] pt-3 font-semibold">
-              <span className="text-slate-900">Total Shift Sales</span>
+              <span className="text-slate-900">Total</span>
               <span className="tabular-nums text-[#1d6fe2]">
                 {formatPHP(0)}
               </span>
-            </div>
-            <div className="rounded-lg border border-[#dce7f3] bg-[#f8fbff] p-3 text-xs text-slate-600">
-              Count physical drawer bills &amp; coins before closing a shift. Any
-              overage or shortage will be logged automatically.
             </div>
           </div>
         </SectionCard>

@@ -176,9 +176,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <p className="truncate text-sm font-semibold tracking-tight text-slate-900">
                 ViaCare Pharmacy
               </p>
-              <p className="truncate text-[11px] font-medium text-[#1d6fe2]">
-                POS &amp; FEFO Inventory
-              </p>
             </div>
           ) : null}
         </Link>
@@ -229,9 +226,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         >
           {!isCompact ? (
             <div className="min-w-0">
-              <p className="truncate text-[11px] font-medium text-slate-500">
-                Current Role
-              </p>
               <p className="truncate text-xs font-semibold text-slate-900">
                 {activeRoleMeta.label}
               </p>
@@ -310,9 +304,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               >
                 <HeaderSectionTitle />
               </Suspense>
-              <p className="hidden text-xs text-slate-500 sm:block">
-                FEFO Protected Workspace
-              </p>
             </div>
           </div>
 
@@ -323,7 +314,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               className="hidden items-center gap-2 rounded-full border border-[#dce7f3] bg-[#f8fbff] px-3 py-1.5 text-xs font-medium text-slate-600 hover:border-[#bfd6f2] hover:text-[#1d6fe2] md:inline-flex"
             >
               <span className="h-2 w-2 rounded-full bg-slate-300" />
-              No Active Shift
+              No Shift
             </Link>
 
             {/* Role switcher */}
