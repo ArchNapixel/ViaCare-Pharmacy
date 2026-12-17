@@ -1,6 +1,6 @@
 import { Router } from "express";
 import argon2 from "argon2";
-import { eq } from "drizzle-orm";
+import { eq, or } from "drizzle-orm";
 import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
 import { db } from "../../db/index.js";
@@ -30,10 +30,16 @@ const authLimiter = rateLimit({
   },
 });
 
-const loginSchema = z.object({
-  email: z.string().email().trim().toLowerCase(),
-  password: z.string().min(1),
-});
+const loginSchema = z
+  .object({
+    identifier: z.string().trim().min(1).toLowerCase().optional(),
+    email: z.string().trim().min(1).toLowerCase().optional(),
+    password: z.string().min(1),
+  })
+  .refine((data) => Boolean(data.identifier || data.email), {
+    message: "Username or email is required",
+    path: ["identifier"],
+  });
 
 const pinLoginSchema = z.object({
   pin: z.string().regex(/^\d{4}$/, "PIN must be exactly 4 digits"),
@@ -46,21 +52,24 @@ router.post(
   validate({ body: loginSchema }),
   async (req, res, next) => {
     try {
-      const { email, password } = req.body as z.infer<typeof loginSchema>;
+      const { identifier, email, password } = req.body as z.infer<
+        typeof loginSchema
+      >;
+      const loginId = (identifier ?? email ?? "").trim().toLowerCase();
 
       const [user] = await db
         .select()
         .from(users)
-        .where(eq(users.email, email))
+        .where(or(eq(users.email, loginId), eq(users.username, loginId)))
         .limit(1);
 
       if (!user || user.status !== "active") {
-        throw unauthorized("Invalid email or password");
+        throw unauthorized("Invalid username/email or password");
       }
 
       const valid = await argon2.verify(user.passwordHash, password);
       if (!valid) {
-        throw unauthorized("Invalid email or password");
+        throw unauthorized("Invalid username/email or password");
       }
 
       await db
@@ -71,6 +80,7 @@ router.post(
       const authUser = {
         id: user.id,
         name: user.name,
+        username: user.username,
         email: user.email,
         role: user.role,
       };
@@ -82,8 +92,8 @@ router.post(
         actorName: user.name,
         actorRole: user.role,
         action: "AUTH_LOGIN",
-        target: user.email,
-        details: "Signed in via email & password",
+        target: user.username ?? user.email,
+        details: "Signed in via username/email & password",
       });
 
       res.json({ user: authUser, token });
@@ -139,6 +149,7 @@ router.post(
       const authUser = {
         id: matched.id,
         name: matched.name,
+        username: matched.username,
         email: matched.email,
         role: matched.role,
       };

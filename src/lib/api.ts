@@ -67,6 +67,7 @@ export async function apiFetch<T>(
 export interface AuthUser {
   id: string;
   name: string;
+  username: string | null;
   email: string;
   role: StaffRole;
 }
@@ -116,10 +117,10 @@ export interface DashboardSummary {
 }
 
 export const authApi = {
-  login: (email: string, password: string) =>
+  login: (identifier: string, password: string) =>
     apiFetch<{ user: AuthUser; token: string }>("/api/v1/auth/login", {
       method: "POST",
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ identifier, password }),
     }),
 
   pinLogin: (pin: string, email?: string) =>

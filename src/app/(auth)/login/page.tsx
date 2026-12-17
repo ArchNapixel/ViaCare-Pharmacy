@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, KeyRound, Mail, Delete, AlertCircle } from "lucide-react";
+import { Plus, KeyRound, User, Delete, AlertCircle } from "lucide-react";
 import { authApi } from "@/lib/api";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [mode, setMode] = useState<"email" | "pin">("email");
-  const [email, setEmail] = useState("");
+  const [mode, setMode] = useState<"account" | "pin">("account");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [pin, setPin] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -21,12 +21,12 @@ export default function LoginPage() {
     }
   }
 
-  async function handleEmailSubmit(e: React.FormEvent) {
+  async function handleAccountSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     setSubmitting(true);
     try {
-      await authApi.login(email.trim(), password);
+      await authApi.login(identifier.trim(), password);
       router.replace("/");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sign in failed.");
@@ -71,17 +71,17 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => {
-                setMode("email");
+                setMode("account");
                 setError(null);
               }}
               className={`flex items-center justify-center gap-1.5 rounded-md py-2 text-xs font-semibold transition-colors ${
-                mode === "email"
+                mode === "account"
                   ? "bg-[#1d6fe2] text-white shadow-2xs"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <Mail className="h-3.5 w-3.5" />
-              Email
+              <User className="h-3.5 w-3.5" />
+              Account
             </button>
             <button
               type="button"
@@ -107,21 +107,22 @@ export default function LoginPage() {
             </div>
           ) : null}
 
-          {mode === "email" ? (
-            <form onSubmit={handleEmailSubmit} className="space-y-4">
+          {mode === "account" ? (
+            <form onSubmit={handleAccountSubmit} className="space-y-4">
               <div className="space-y-1.5">
                 <label
-                  htmlFor="staff-email"
+                  htmlFor="staff-identifier"
                   className="block text-xs font-semibold text-slate-700"
                 >
-                  Email
+                  Username or Email
                 </label>
                 <input
-                  id="staff-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@viacare.ph"
+                  id="staff-identifier"
+                  type="text"
+                  autoComplete="username"
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  placeholder="admin or name@viacare.ph"
                   required
                   className="w-full rounded-lg border border-[#dce7f3] bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#1d6fe2] focus:ring-2 focus:ring-[#bfdbfe]"
                 />

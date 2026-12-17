@@ -16,8 +16,16 @@ const idParamSchema = z.object({ id: z.string().uuid() });
 
 const createUserSchema = z.object({
   name: z.string().min(2).max(120).trim(),
+  username: z
+    .string()
+    .min(2)
+    .max(60)
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9._-]+$/, "Username may only contain letters, numbers, ., _, -")
+    .optional(),
   email: z.string().email().trim().toLowerCase(),
-  password: z.string().min(8).max(128),
+  password: z.string().min(6).max(128),
   role: z.enum(["admin", "pharmacist", "cashier"]),
   pin: z
     .string()
@@ -27,6 +35,15 @@ const createUserSchema = z.object({
 
 const updateUserSchema = z.object({
   name: z.string().min(2).max(120).trim().optional(),
+  username: z
+    .string()
+    .min(2)
+    .max(60)
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9._-]+$/, "Username may only contain letters, numbers, ., _, -")
+    .nullable()
+    .optional(),
   role: z.enum(["admin", "pharmacist", "cashier"]).optional(),
   status: z.enum(["active", "inactive"]).optional(),
   pin: z
@@ -43,6 +60,7 @@ router.get("/", async (_req, res, next) => {
       .select({
         id: users.id,
         name: users.name,
+        username: users.username,
         email: users.email,
         role: users.role,
         pinEnabled: users.pinEnabled,
@@ -73,6 +91,7 @@ router.post(
         .insert(users)
         .values({
           name: input.name,
+          username: input.username ?? null,
           email: input.email,
           passwordHash,
           pinHash,
@@ -83,6 +102,7 @@ router.post(
         .returning({
           id: users.id,
           name: users.name,
+          username: users.username,
           email: users.email,
           role: users.role,
           pinEnabled: users.pinEnabled,
@@ -126,6 +146,7 @@ router.patch(
         updatedAt: new Date(),
       };
       if (input.name !== undefined) updateValues.name = input.name;
+      if (input.username !== undefined) updateValues.username = input.username;
       if (input.role !== undefined) updateValues.role = input.role;
       if (input.status !== undefined) updateValues.status = input.status;
       if (input.pinEnabled !== undefined) {
@@ -145,6 +166,7 @@ router.patch(
         .returning({
           id: users.id,
           name: users.name,
+          username: users.username,
           email: users.email,
           role: users.role,
           pinEnabled: users.pinEnabled,

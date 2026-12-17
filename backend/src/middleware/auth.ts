@@ -11,6 +11,7 @@ export type StaffRole = "admin" | "pharmacist" | "cashier";
 export interface AuthUser {
   id: string;
   name: string;
+  username: string | null;
   email: string;
   role: StaffRole;
 }
@@ -87,6 +88,7 @@ export async function requireAuth(
       .select({
         id: users.id,
         name: users.name,
+        username: users.username,
         email: users.email,
         role: users.role,
         status: users.status,
@@ -102,6 +104,7 @@ export async function requireAuth(
     req.user = {
       id: user.id,
       name: user.name,
+      username: user.username,
       email: user.email,
       role: user.role,
     };

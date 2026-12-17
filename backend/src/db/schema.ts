@@ -59,6 +59,7 @@ export const stockAdjustmentReasonEnum = pgEnum("stock_adjustment_reason", [
 export const users = pgTable("users", {
   id: uuid("id").defaultRandom().primaryKey(),
   name: text("name").notNull(),
+  username: text("username").unique(),
   email: text("email").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
   pinHash: text("pin_hash"),
